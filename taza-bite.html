@@ -1,0 +1,274 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Food Menu</title>
+
+<style>
+*{
+    margin: 0;
+    box-sizing: border-box;
+}
+
+body{
+    background-color: #b1e6ec;
+}
+
+nav{
+    align-items: center;
+    display: flex;
+    width: 100%;
+    height: 100px;
+    background: #4e6f8346;
+}
+
+#search-bar{
+    margin: 40px;
+    height: 25px;
+    width: 50%;
+    border-radius: 30px;
+    outline: none;
+    border: none;
+    box-shadow: 2px 2px 6px #093f45;
+    padding: 3px 10px;
+}
+
+#search-btn{
+    height: 30px;
+    padding-inline: 15px;
+    border-radius: 20px;
+    border: none;
+    box-shadow: 2px 2px 6px #093f45;
+}
+
+#search-btn:active{
+    background-color: black;
+    color: white;
+}
+
+h2{
+    text-align: center;
+    font-size: 40px;
+    margin-top: 30px;
+    margin-bottom: 60px;
+}
+
+#container{
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(222px, 1fr));
+}
+
+
+.onec{
+    overflow: hidden;
+    text-align: center;
+    border: 0.1px solid #000;
+    margin: 20px;
+    background-color: #fff;
+    border-radius: 4px;
+    height: 300px;
+    width: 219px;
+}
+
+.onec img{
+    border-radius: 4px;
+    object-fit: cover;
+    width: 100%;
+    height: 220px;
+}
+
+.onec h5{
+    margin-bottom: 10px;
+}
+
+.onec p{
+    font-size: 13px;
+}
+
+#floating{
+    width: 40px;
+    height: 40px;
+    font-size: 30px;
+    border-radius: 50%;
+    border: none;
+    background-color: #415b6c;
+    position: fixed;
+    bottom: 20px;
+    right: 10px;
+}
+
+#floating:active{
+    background-color: black;
+    color: #415b6c;
+}
+
+#popin{
+    display: none;
+    justify-content: center;
+    align-items: center;
+    height: 100vh;
+    width: 100%;
+    position: fixed;
+    top: 0;
+    right: 0;
+    background: rgba(255,255,255,0.2);
+    backdrop-filter: blur(14px);
+}
+
+.cardd{
+    border-radius: 20px;
+    background-color:#65a7ae;
+    position: relative;
+    padding: 30px 30px 50px;
+    animation: popin 0.3s ease;
+}
+
+@keyframes popin{
+    from{
+        transform: scale(0.7);
+        opacity: 0;
+    }
+    to{
+        transform: scale(1);
+        opacity: 1;
+    }
+}
+
+.inter{
+    padding: 5px 20px;
+    width: 300px;
+    border-radius: 14px;
+    border: #093f45 solid;
+}
+
+#done{
+    padding: 5px 16px;
+    position: absolute;
+    right: 30px;
+    bottom: 15px;
+    border: #093f45 solid;
+    border-radius: 20px;
+}
+
+#done:active{
+    background-color: #fff;
+}
+</style>
+</head>
+
+<body>
+
+<nav>
+    <input id="search-bar" type="text" placeholder="search in Tasa-Bite">
+    <button id="search-btn">search</button>
+
+    <p style="margin-left: 20px; font-size: 30px;">Tasa Bite</p>
+</nav>
+
+<h2>FOOD MENU</h2>
+
+<div id="container">
+
+    <div class="onec">
+        <img src="img.jpg" alt="food">
+        <h5>food name</h5>
+        <p>Lorem ipsum dolor sit amet.</p>
+    </div>
+
+</div>
+
+<button id="floating">+</button>
+
+<div id="popin">
+    <div class="cardd">
+
+        <p style="font-size: 25px; margin-bottom: 10px;">new plate</p>
+        <hr style="margin-bottom: 20px;">
+
+        <form id="myform">
+
+            <input id="imagefile" type="file" accept="image/*"><br><br>
+
+            <p>food name:</p>
+            <input id="foodname" type="text" class="inter"><br><br>
+
+            <p>food description:</p>
+            <input id="foodtitle" type="text" class="inter"><br><br>
+
+            <button id="done" type="submit">done</button>
+
+        </form>
+
+    </div>
+</div>
+
+<script>
+
+const form = document.getElementById("myform");
+const container = document.getElementById("container");
+const popin = document.getElementById("popin");
+const floating = document.getElementById("floating");
+const searchbtn = document.getElementById("search-btn");
+const searchbar = document.getElementById("search-bar");
+
+floating.onclick = () => {
+    popin.style.display = "flex";
+};
+
+form.addEventListener("submit", function(e){
+    e.preventDefault();
+
+    const imagefile = document.getElementById("imagefile").files[0];
+    const foodname = document.getElementById("foodname").value;
+    const foodtitle = document.getElementById("foodtitle").value;
+
+    if(!imagefile){
+        alert("Please choose an image first");
+        return;
+    }
+
+    const reader = new FileReader();
+
+    reader.onload = function(event){
+        const imageURL = event.target.result;
+
+        const newcard = document.createElement("div");
+        newcard.className = "onec";
+
+        newcard.innerHTML = `
+            <img src="${imageURL}">
+            <h5>${foodname}</h5>
+            <p>${foodtitle}</p>
+        `;
+
+        container.appendChild(newcard);
+    };
+
+    reader.readAsDataURL(imagefile);
+
+    form.reset();
+    popin.style.display = "none";
+});
+
+
+searchbtn.onclick = () => {
+    const searched = searchbar.value.toLowerCase().trim();
+
+    const allcards = document.querySelectorAll(".onec");
+
+    allcards.forEach(card => {
+        const name = card.querySelector("h5").textContent.toLowerCase();
+
+        if(name.includes(searched)){
+            card.style.display = "";
+        } else {
+            card.style.display = "none";
+        }
+    });
+};
+
+</script>
+
+</body>
+</html>
